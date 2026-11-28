@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*_state.pkl
+*_pool.npz
+*_val.npz
+results/e4_tables.npz

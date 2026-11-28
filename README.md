@@ -1,0 +1,71 @@
+# Two-stage GMPPT for partially shaded standalone PV–battery systems (ACS-IC and TD3-IC)
+
+Simulation code, trained policies and result files for the manuscript
+
+> S. Cho, Y. Lee, *Two-Stage Global Maximum Power Point Tracking for Partially Shaded Standalone PV–Battery Systems Using an Adaptive Cuckoo Search and Deep Reinforcement Learning* (submitted to *Electrical Engineering*, Springer).
+
+All models are written in Python with NumPy only. The power-stage model is an averaged boost converter with cascaded voltage/current control feeding a 96 V LFP battery; it was checked against a 20 kHz switching model (`supplement.py switch`).
+
+## Contents
+
+| File | Purpose |
+|---|---|
+| `pvmodel.py` | single-diode module model (Villalva extraction), sub-strings with bypass diodes, I(V) tables, random shading patterns. Array size via `PV_NMOD` (series modules) and `PV_NPAR` (parallel strings) |
+| `plant.py` | averaged boost converter + cascaded PI control + LFP battery (vectorised), quasi-static PV model. Battery size via `BAT_NCELL` |
+| `mppt.py` | all trackers: P&O, IncCond, PSO, CS, GWO-P&O, SA-IC, LL-2S, QL-MPPT, ACS-IC, Scan-IC, TD3-IC, TD3-direct, and the probe-and-hold local stage (`local='ich'`) |
+| `td3.py` | NumPy TD3 / DDPG training (resumable in chunks) |
+| `experiments.py` | named scenarios, time-varying shading, Monte Carlo set, one-day operation |
+| `supplement.py` | 1000-pattern statistics, training seeds, noise and sampling-period sensitivity, 2s2p array, EN 50530 ramps, switching-model validation, design values |
+| `ext.py` | extended study: added baselines, noise up to 2 %, array scalability, execution time, seven-day operation |
+| `runner.py` | file-based job queue used to run `ext.py` jobs in time-limited chunks |
+| `ext_tables.py` | aggregates `results/ext/*.json` into `results/ext_summary.json` (bootstrap 95 % CI, paired differences) |
+| `figs.py`, `figs_supp.py`, `figs_ext.py`, `drawings.py` | figures in `figures/` |
+| `*.npz`, `ql_table.npy` | trained policies: `td3_actor.npz` (TD3-IC, = `td3_seed1.npz`), `td3_seed2-5.npz`, `td3_direct.npz`, `ddpg_direct.npz`, `td3_3s1p.npz`, `td3_4s1p.npz`, tabular Q-learning table |
+| `results/` | all result files used in the manuscript tables |
+
+## Requirements
+
+Python ≥ 3.10, NumPy ≥ 1.26, Matplotlib ≥ 3.7 (figures only). Results in the paper were produced with Python 3.10 and NumPy 2.2 on a two-core desktop PC.
+
+```
+pip install -r requirements.txt
+```
+
+## Reproducing the results
+
+```bash
+# main experiments
+python experiments.py e1            # named scenarios (Table 5)
+python experiments.py e2            # time-varying shading (Table 6)
+python experiments.py e4            # one-day operation (Table 14); builds results/e4_tables.npz on first run
+python supplement.py stat TD3-IC 0  # 1000-pattern statistics, one call per method and test seed 0..4 (Tables 7-9)
+python supplement.py noise TD3-IC 0.01   # sensor noise (Table 10)
+python supplement.py ts TD3-IC 0.05      # sampling period (Table 11)
+python supplement.py p2 TD3-IC           # unseen 2s2p array (Table 12)
+python supplement.py ramp                # EN 50530-type ramps (Table 13)
+python supplement.py switch              # averaged vs 20 kHz switching model
+
+# training (resumable; re-run until TRAINING_FINISHED is printed)
+python td3.py 6000 td3_actor 0 1              # TD3-IC, training seed 1
+python td3.py 6000 td3_direct 0 1 direct      # TD3-direct
+python td3.py 6000 ddpg_direct 0 1 direct ddpg   # DDPG-direct
+PV_NMOD=3 BAT_NCELL=60 python td3.py 6000 td3_3s1p 0 1   # policy for the 3s1p array
+
+# extended study (Tables 15-17, Figs. 11, 12, 14, 15)
+python ext.py qltrain
+python ext.py stat TD3-IC-H 0
+python ext.py noise TD3-IC-H 0.02
+python ext.py topo 4s1p TD3-IC
+python ext.py timing
+python ext.py weektab 0   # ... 6, tables of the seven-day weather (cached in $WORK, default ~/work)
+python ext.py week TD3-IC
+python ext_tables.py && python figs_ext.py
+# or run everything through the job queue:
+python runner.py init && python runner.py work 3600 0
+```
+
+All random seeds are fixed (test patterns: seeds 2024-2028; validation: seed 5; training pool: seed 1001), so the results are reproducible. Some files under `results/` are large JSON lists with per-pattern metrics.
+
+## License
+
+MIT (see `LICENSE`).
