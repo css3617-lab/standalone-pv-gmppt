@@ -34,14 +34,13 @@ def seed2024(m):
 
 # ------------------------------------------------------------------ Fig. 11 (revised): trade-off incl. added methods
 def fig_tradeoff():
-    """Labels are placed in empty areas and connected to their markers by thin leader lines."""
+    """Labels are placed directly next to their markers, clear of markers and error bars."""
     fig, ax = plt.subplots(figsize=(6.6, 4.3))
     ms = ['PSO', 'CS', 'GWO-P&O', 'SA-IC', 'LL-2S', 'DDPG-direct', 'TD3-direct', 'ACS-IC', 'ACS-IC-H', 'TD3-IC', 'TD3-IC-H']
     pos = {'CS': (87.05, 85.7, 'left'), 'GWO-P&O': (89.25, 97.4, 'left'), 'SA-IC': (93.05, 86.4, 'left'),
-           'LL-2S': (94.35, 69.7, 'left'), 'PSO': (93.63, 97.6, 'center'), 'ACS-IC': (94.7, 89.5, 'center'),
-           'ACS-IC-H': (95.05, 97.6, 'left'), 'TD3-IC-H': (96.6, 95.5, 'center'), 'TD3-direct': (98.1, 94.0, 'left'),
-           'TD3-IC': (96.4, 85.4, 'center'), 'DDPG-direct': (98.1, 87.4, 'left')}
-    near = {'CS', 'GWO-P&O', 'SA-IC', 'LL-2S', 'PSO', 'ACS-IC'}      # labels next to their marker: no leader line
+           'LL-2S': (94.35, 69.7, 'left'), 'PSO': (93.25, 94.5, 'right'), 'ACS-IC': (94.7, 90.2, 'center'),
+           'ACS-IC-H': (95.0, 93.6, 'left'), 'TD3-IC-H': (97.6, 94.8, 'center'), 'TD3-direct': (97.9, 92.6, 'left'),
+           'TD3-IC': (96.95, 91.2, 'right'), 'DDPG-direct': (97.95, 89.6, 'left')}
     for m in ms:
         s = S['stat'][m]; x, y = s['eta'][0], s['succ'][0]
         ax.errorbar(x, y, xerr=[[x - s['eta'][1]], [s['eta'][2] - x]], yerr=[[y - s['succ'][1]], [s['succ'][2] - y]],
@@ -52,9 +51,7 @@ def fig_tradeoff():
             ax.scatter(x, y, s=18 + 2.5 * s['evals'], marker=MK[m], facecolors='none', edgecolors=COL[m], linewidth=1.3, zorder=4)
         tx, ty, ha = pos[m]
         ax.annotate('%s (%.0f)' % (m, s['evals']), xy=(x, y), xytext=(tx, ty), textcoords='data', fontsize=7.2, color=INK,
-                    ha=ha, va='center', zorder=5,
-                    bbox=dict(boxstyle='square,pad=0.1', fc='white', ec='none'),
-                    arrowprops=None if m in near else dict(arrowstyle='-', lw=0.5, color=INK2, shrinkA=1, shrinkB=5))
+                    ha=ha, va='center', zorder=5)
     ax.set_xlabel('tracking efficiency η$_{track}$ over 3 s (%)'); ax.set_ylabel('success rate, P$_{ss}$ ≥ 99 % GMPP (%)')
     ax.set_xlim(85, 100.5); ax.set_ylim(66, 100)
     ax.set_title('1000 unseen patterns, mean and 95 % CI (number of search samples in brackets)', fontsize=8.2, loc='left')
