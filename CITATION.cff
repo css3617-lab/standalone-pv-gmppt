@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Two-stage GMPPT for partially shaded standalone PV-battery systems (ACS-IC and TD3-IC): code, trained policies and results"
+authors:
+  - family-names: Cho
+    given-names: Seongsoo
+    affiliation: "Hansung University"
+  - family-names: Lee
+    given-names: Yeonwoo
+    affiliation: "Mokpo National University"
+license: MIT
+repository-code: "https://github.com/css3617-lab/standalone-pv-gmppt"
+version: "1.0.0"
+date-released: "2026-11-28"
