@@ -1,5 +1,7 @@
 # Two-stage GMPPT for partially shaded standalone PV–battery systems (ACS-IC and TD3-IC)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24623467.svg)](https://doi.org/10.5281/zenodo.24623467)
+
 Simulation code, trained policies and result files for the manuscript
 
 > S. Cho, Y. Lee, *Two-Stage Global Maximum Power Point Tracking for Partially Shaded Standalone PV–Battery Systems Using an Adaptive Cuckoo Search and Deep Reinforcement Learning* (submitted to *Electrical Engineering*, Springer).
@@ -65,6 +67,10 @@ python runner.py init && python runner.py work 3600 0
 ```
 
 All random seeds are fixed (test patterns: seeds 2024-2028; validation: seed 5; training pool: seed 1001), so the results are reproducible. Some files under `results/` are large JSON lists with per-pattern metrics.
+
+## Citation
+
+Version v1.0.0 (used in the manuscript) is archived on Zenodo: https://doi.org/10.5281/zenodo.24623467 (all versions: https://doi.org/10.5281/zenodo.24623466).
 
 ## License
 
