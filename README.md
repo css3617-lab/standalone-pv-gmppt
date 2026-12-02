@@ -89,7 +89,7 @@ All random seeds are fixed (test patterns: seeds 2024-2028; validation: seed 5; 
 
 ## Citation
 
-Version v1.0.0 is archived on Zenodo at https://doi.org/10.5281/zenodo.24623467, and v1.1.0 (extended study) is archived as a new version of the same record; all versions: https://doi.org/10.5281/zenodo.24623466.
+Zenodo archive: v1.1.0 (extended study) https://doi.org/10.5281/zenodo.24743336; v1.0.0 https://doi.org/10.5281/zenodo.24623467; all versions https://doi.org/10.5281/zenodo.24623466.
 
 ## License
 
