@@ -60,12 +60,54 @@ def jobs():
     return J
 
 
-def init():
+def jobs_ees():
+    P = '"%s"' % HERE
+    W = '"%s"' % WORK
+    J = []
+    for k in (2, 6, 8):
+        J.append(('00_ees_td3_k%d' % k, 150, '',
+                  'cd %s && TD3_KRL=%d python3 %s/td3.py 6000 td3_k%d 110 1 > td3_k%d.log 2>&1; tail -2 td3_k%d.log; '
+                  'grep -q TRAINING_FINISHED td3_k%d.log || exit 3; cp td3_k%d.npz td3_k%d_log.json td3_k%d_test.json %s/'
+                  % (W, k, P, k, k, k, k, k, k, k, P)))
+    J += [('10_ees_traj', 120, '', 'python3 ees.py traj'), ('10_ees_policymap', 90, '', 'python3 ees.py policymap'),
+          ('10_ees_acsconv', 20, '', 'python3 ees.py acsconv')]
+    grid = {'acs_n': ['3', '4', '5', '6', '9', '12'], 'acs_step': ['0.1', '0.25', '0.5', '0'], 'acs_iters': ['2', '4', '8', '12'],
+            'td3_k': ['0', '2', '4', '6', '8'], 'retrig_acs': ['0.05', '0.1', '0.15', '0.2'],
+            'retrig_td3': ['0.05', '0.1', '0.15', '0.2'], 'db': ['0', '0.0025', '0.005', '0.01', '0.02'],
+            'vs': ['0', '0.05', '0.15', '0.3']}
+    for prm, vals in grid.items():
+        for v in vals:
+            env, need = '', ''
+            if prm == 'td3_k' and v not in ('0', '4'):
+                env, need = 'TD3_KRL=%s ' % v, 'td3_k%s.npz' % v
+            for s in range(5):
+                J.append(('20_ees_sweep_%s_%s_%d' % (prm, v, s), 20, need, '%spython3 ees.py sweep %s %s %d' % (env, prm, v, s)))
+            if prm in ('retrig_acs', 'retrig_td3', 'db', 'vs'):
+                J.append(('21_ees_sweepn_%s_%s' % (prm, v), 20, '', 'python3 ees.py sweepn %s %s' % (prm, v)))
+                J.append(('22_ees_sweepdyn_%s_%s' % (prm, v), 60, '', 'python3 ees.py sweepdyn %s %s' % (prm, v)))
+    seasons = ('spring', 'summer', 'autumn', 'winter')
+    for sn in seasons:
+        for d in range(7):
+            J.append(('30_ees_seasontab_%s_%d' % (sn, d), 60, '', 'python3 ees.py seasontab %s %d' % (sn, d)))
+    for sn in seasons:
+        need = ';'.join(os.path.join(WORK, 'season', 'pg_%s_%d.npy' % (sn, d)) for d in range(7))
+        for m in ('P&O', 'PSO', 'GWO-P&O', 'CS', 'SA-IC', 'LL-2S', 'ACS-IC', 'TD3-IC', 'TD3-IC-H', 'TD3-direct'):
+            J.append(('40_ees_season_%s_%s' % (sn, m.replace('&', 'n')), 30, need, 'python3 ees.py season "%s" %s' % (m, sn)))
+    for sn in ('summer', 'winter'):         # ESS sizing study (summer and winter weeks)
+        need = ';'.join(os.path.join(WORK, 'season', 'pg_%s_%d.npy' % (sn, d)) for d in range(7))
+        for m in ('P&O', 'PSO', 'ACS-IC', 'TD3-IC'):
+            for cap in ('2400', '7200', '9600'):
+                J.append(('41_ees_ess_%s_%s_%s' % (sn, m.replace('&', 'n'), cap), 30, need,
+                          'python3 ees.py season "%s" %s %s' % (m, sn, cap)))
+    return J
+
+
+def init(which='ext'):
     for d in DIRS.values():
         os.makedirs(d, exist_ok=True)
     existing = {os.path.basename(f) for k in ('todo', 'run', 'done') for f in glob.glob(os.path.join(DIRS[k], '*'))}
     n = 0
-    for name, est, need, cmd in jobs():
+    for name, est, need, cmd in (jobs_ees() if which == 'ees' else jobs()):
         if name in existing:
             continue
         open(os.path.join(DIRS['todo'], name), 'w').write('est=%d\nneeds=%s\ncmd=%s\n' % (est, need, cmd)); n += 1
@@ -138,7 +180,7 @@ def status():
 
 if __name__ == '__main__':
     c = sys.argv[1]
-    if c == 'init': init()
+    if c == 'init': init(sys.argv[2] if len(sys.argv) > 2 else 'ext')
     elif c == 'reset': reset()
     elif c == 'work': work(sys.argv[2], sys.argv[3])
     else: status()

@@ -5,6 +5,7 @@ voltage/current loop of the boost converter):
     Vref  = ctrl.step(v, i, vbat)       # called once per sampling period with measurements
 Global methods search in normalised PV voltage x = V / V_oc,array(STC).
 """
+import os
 import numpy as np
 from pvmodel import V_ARR_STC, P_ARR_STC, N_SUB
 
@@ -93,7 +94,7 @@ def ic_ref_update(obj, v, i, dV, vs_gain=0.0, dV_max=1.5):
     if obj.Vprev is not None and abs(V - obj.Vprev) > 1e-6:
         dPdV = (P - obj.Pp) / (V - obj.Vprev)
         step = dV
-        if vs_gain and abs(P - obj.Pp) > 0.005 * P:  # noise dead-band: small dP -> minimum step
+        if vs_gain and abs(P - obj.Pp) > getattr(obj, 'db', 0.005) * P:  # noise dead-band: small dP -> minimum step
             lim = 0.05 * P / max(abs(dPdV), 1e-6)   # predicted power change of one move <= 5 %
             step = float(np.clip(min(vs_gain * abs(dPdV), lim), dV, dV_max))
         Vn = V + (step if dPdV > 0 else -step)
@@ -374,7 +375,10 @@ class ACS_IC(GlobalLocal):
         if self.init == 'peak':
             # physics-informed init: candidate peaks lie near m*0.8*Voc,sub (m = 1..N_SUB) -> one nest each
             x = np.arange(1, N_SUB + 1) * 0.8 / N_SUB * 1.04
-            x = x[np.linspace(0, N_SUB - 1, n).round().astype(int)] if n < N_SUB else x
+            if n < N_SUB:
+                x = x[np.linspace(0, N_SUB - 1, n).round().astype(int)]
+            elif n > N_SUB:                       # parameter study: extra nests between the peak positions
+                x = np.linspace(x[0], x[-1], n)
             n = len(x)
         else:
             x = np.linspace(0.15, 0.90, n)
@@ -419,7 +423,7 @@ class ACS_IC(GlobalLocal):
 # ------------------------------------------------------------------ DRL global search
 K_SCAN = N_SUB                     # physics-informed coarse scan (one point per possible peak)
 X_SCAN = np.arange(1, N_SUB + 1) * 0.8 / N_SUB * 1.04
-K_RL = 4                           # refinement samples chosen by the TD3 actor
+K_RL = int(os.environ.get('TD3_KRL', 4))   # refinement samples chosen by the TD3 actor (4; sweep via TD3_KRL)
 K_DRL = K_SCAN + K_RL              # total samples of the DRL global stage
 
 

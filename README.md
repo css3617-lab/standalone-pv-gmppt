@@ -1,10 +1,14 @@
 # Two-stage GMPPT for partially shaded standalone PV–battery systems (ACS-IC and TD3-IC)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24623467.svg)](https://doi.org/10.5281/zenodo.24623467)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24623466.svg)](https://doi.org/10.5281/zenodo.24623466)
 
 Simulation code, trained policies and result files for the manuscript
 
-> S. Cho, Y. Lee, *Two-Stage Global Maximum Power Point Tracking for Partially Shaded Standalone PV–Battery Systems Using an Adaptive Cuckoo Search and Deep Reinforcement Learning* (submitted to *Electrical Engineering*, Springer).
+> S. Cho, Y. Lee, *Two-Stage Global Maximum Power Point Tracking for Partially Shaded Standalone PV–Battery Systems Using an Adaptive Cuckoo Search and Deep Reinforcement Learning* (v1.0.0)
+
+and its extended version
+
+> S. Cho, Y. Lee, *Physics-informed deep reinforcement learning for global maximum power point tracking in partially shaded standalone PV–battery systems* (v1.1.0: parameter studies, search-mechanism visualization, seasonal operation and battery storage sizing).
 
 All models are written in Python with NumPy only. The power-stage model is an averaged boost converter with cascaded voltage/current control feeding a 96 V LFP battery; it was checked against a 20 kHz switching model (`supplement.py switch`).
 
@@ -21,8 +25,11 @@ All models are written in Python with NumPy only. The power-stage model is an av
 | `ext.py` | extended study: added baselines, noise up to 2 %, array scalability, execution time, seven-day operation |
 | `runner.py` | file-based job queue used to run `ext.py` jobs in time-limited chunks |
 | `ext_tables.py` | aggregates `results/ext/*.json` into `results/ext_summary.json` (bootstrap 95 % CI, paired differences) |
+| `ees.py` | v1.1.0 study: parameter sweeps (ACS nests, Lévy step bound, ACS generations, TD3 refinement samples K, re-trigger threshold, IncCond dead-band and step gain), search trajectories, TD3 policy map, four seasonal weeks with a 4.8 kWh LFP battery and battery-capacity sizing (2.4-9.6 kWh) |
+| `ees_tables.py` | aggregates `results/ees/*.json` into `results/ees_summary.json` |
+| `figs_ees.py` | composite figures Fig1-Fig6 and supplementary figures in `figures/ees/` |
 | `figs.py`, `figs_supp.py`, `figs_ext.py`, `drawings.py` | figures in `figures/` |
-| `*.npz`, `ql_table.npy` | trained policies: `td3_actor.npz` (TD3-IC, = `td3_seed1.npz`), `td3_seed2-5.npz`, `td3_direct.npz`, `ddpg_direct.npz`, `td3_3s1p.npz`, `td3_4s1p.npz`, tabular Q-learning table |
+| `*.npz`, `ql_table.npy` | trained policies: `td3_actor.npz` (TD3-IC, = `td3_seed1.npz`), `td3_seed2-5.npz`, `td3_direct.npz`, `ddpg_direct.npz`, `td3_3s1p.npz`, `td3_4s1p.npz`, `td3_k2/k6/k8.npz` (TD3-IC with K = 2, 6, 8 refinement samples), tabular Q-learning table |
 | `results/` | all result files used in the manuscript tables |
 
 ## Requirements
@@ -64,13 +71,25 @@ python ext.py week TD3-IC
 python ext_tables.py && python figs_ext.py
 # or run everything through the job queue:
 python runner.py init && python runner.py work 3600 0
+
+# v1.1.0 study (parameter sweeps, mechanism, seasons, storage sizing; Figs 1-6 of the extended manuscript)
+TD3_KRL=6 python td3.py 6000 td3_k6 110 1       # TD3-IC with K = 6 refinement samples (also K = 2, 8)
+python ees.py sweep acs_n 9 0                   # one parameter value and test seed 0..4 (1000 patterns in total)
+python ees.py sweepn db 0.01                    # 1 % sensor noise, 200 patterns
+python ees.py sweepdyn retrig_td3 0.05          # time-varying shading at 0.2 % and 1 % noise
+python ees.py traj && python ees.py policymap && python ees.py acsconv
+python ees.py seasontab winter 0                # ... 6, irradiance/temperature tables per day (cached in $WORK/season)
+python ees.py season TD3-IC winter              # seven-day seasonal operation, 4.8 kWh battery
+python ees.py season TD3-IC winter 9600         # battery-capacity sizing
+python ees_tables.py && python figs_ees.py
+# or: python runner.py init ees && python runner.py work 3600 0
 ```
 
 All random seeds are fixed (test patterns: seeds 2024-2028; validation: seed 5; training pool: seed 1001), so the results are reproducible. Some files under `results/` are large JSON lists with per-pattern metrics.
 
 ## Citation
 
-Version v1.0.0 (used in the manuscript) is archived on Zenodo: https://doi.org/10.5281/zenodo.24623467 (all versions: https://doi.org/10.5281/zenodo.24623466).
+Version v1.0.0 is archived on Zenodo at https://doi.org/10.5281/zenodo.24623467, and v1.1.0 (extended study) is archived as a new version of the same record; all versions: https://doi.org/10.5281/zenodo.24623466.
 
 ## License
 

@@ -1,12 +1,27 @@
 {
   "title": "Code, trained policies and results for: Two-stage global maximum power point tracking for partially shaded standalone PV-battery systems using an adaptive cuckoo search and deep reinforcement learning",
-  "description": "Python/NumPy simulation code, trained TD3/DDPG policies, a tabular Q-learning table and all result files of the study on two-stage GMPPT (ACS-IC, TD3-IC and their probe-and-hold variants) for partially shaded standalone PV-battery systems. See README.md for the reproduction commands.",
+  "description": "Python/NumPy simulation code, trained TD3/DDPG policies, a tabular Q-learning table and all result files of the study on two-stage GMPPT (ACS-IC, TD3-IC and their probe-and-hold variants) for partially shaded standalone PV-battery systems. See README.md for the reproduction commands. Version 1.1.0 adds parameter sweeps, search-mechanism visualization (trajectories and TD3 policy map), seasonal operation over four representative weeks with a 4.8 kWh LFP battery and a battery-capacity sizing study (ees.py, ees_tables.py, figs_ees.py).",
   "upload_type": "software",
   "license": "MIT",
   "creators": [
-    {"name": "Cho, Seongsoo", "affiliation": "Department of Applied Artificial Intelligence, Hansung University, Seoul, Republic of Korea"},
-    {"name": "Lee, Yeonwoo", "affiliation": "Department of Artificial Intelligence Engineering, Mokpo National University, Republic of Korea"}
+    {
+      "name": "Cho, Seongsoo",
+      "affiliation": "Department of Applied Artificial Intelligence, Hansung University, Seoul, Republic of Korea"
+    },
+    {
+      "name": "Lee, Yeonwoo",
+      "affiliation": "Department of Artificial Intelligence Engineering, Mokpo National University, Republic of Korea"
+    }
   ],
-  "keywords": ["partial shading", "global maximum power point tracking", "cuckoo search", "deep reinforcement learning", "TD3", "standalone photovoltaic system", "battery energy storage"],
-  "access_right": "open"
+  "keywords": [
+    "partial shading",
+    "global maximum power point tracking",
+    "cuckoo search",
+    "deep reinforcement learning",
+    "TD3",
+    "standalone photovoltaic system",
+    "battery energy storage"
+  ],
+  "access_right": "open",
+  "version": "1.1.0"
 }
