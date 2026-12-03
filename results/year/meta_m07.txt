@@ -1,0 +1,1 @@
+summer anchor rise 5.500 set 19.500 gpk 1000.0 tb 22.00 ta 9.00 sh 0.800 p 0.300,0.300,0.250,0.150 types clear,clear,overcast,broken,overcast,broken,partly

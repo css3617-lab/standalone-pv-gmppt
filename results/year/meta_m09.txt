@@ -1,0 +1,1 @@
+m09 interp rise 6.167 set 18.500 gpk 900.0 tb 14.00 ta 9.00 sh 1.000 p 0.433,0.300,0.150,0.117 types clear,partly,clear,partly,clear,broken,clear

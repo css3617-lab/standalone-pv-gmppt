@@ -1,0 +1,1 @@
+m12 interp rise 7.167 set 17.667 gpk 716.7 tb 1.33 ta 7.67 sh 1.300 p 0.500,0.267,0.167,0.067 types partly,clear,clear,partly,clear,clear,clear

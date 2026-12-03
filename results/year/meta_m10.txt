@@ -1,0 +1,1 @@
+autumn anchor rise 6.500 set 18.000 gpk 850.0 tb 10.00 ta 9.00 sh 1.100 p 0.500,0.300,0.100,0.100 types clear,clear,broken,clear,broken,clear,clear

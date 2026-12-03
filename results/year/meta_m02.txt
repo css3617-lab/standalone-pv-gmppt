@@ -1,0 +1,1 @@
+m02 interp rise 7.000 set 18.000 gpk 750.0 tb 1.33 ta 8.00 sh 1.267 p 0.467,0.267,0.183,0.083 types clear,clear,partly,overcast,overcast,broken,clear

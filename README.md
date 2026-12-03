@@ -8,7 +8,11 @@ Simulation code, trained policies and result files for the manuscript
 
 and its extended version
 
-> S. Cho, Y. Lee, *Physics-informed deep reinforcement learning for global maximum power point tracking in partially shaded standalone PV–battery systems* (v1.1.0: parameter studies, search-mechanism visualization, seasonal operation and battery storage sizing).
+> S. Cho, Y. Lee, *Physics-informed deep reinforcement learning for global maximum power point tracking in partially shaded standalone PV–battery systems* (v1.1.0: parameter studies, search-mechanism visualization, seasonal operation and battery storage sizing)
+
+and the storage study
+
+> S. Cho, Y. Lee, *Value of global maximum power point tracking for battery sizing, ageing and energy management in partially shaded standalone PV–battery systems* (v1.2.0: representative year, PV–battery design grid, LFP ageing, energy management, cost).
 
 All models are written in Python with NumPy only. The power-stage model is an averaged boost converter with cascaded voltage/current control feeding a 96 V LFP battery; it was checked against a 20 kHz switching model (`supplement.py switch`).
 
@@ -28,6 +32,9 @@ All models are written in Python with NumPy only. The power-stage model is an av
 | `ees.py` | v1.1.0 study: parameter sweeps (ACS nests, Lévy step bound, ACS generations, TD3 refinement samples K, re-trigger threshold, IncCond dead-band and step gain), search trajectories, TD3 policy map, four seasonal weeks with a 4.8 kWh LFP battery and battery-capacity sizing (2.4-9.6 kWh) |
 | `ees_tables.py` | aggregates `results/ees/*.json` into `results/ees_summary.json` |
 | `figs_ees.py` | composite figures Fig1-Fig6 and supplementary figures in `figures/ees/` |
+| `year.py` | v1.2.0 storage study: representative year (one week per month, 10-s weather/shading states) and harvested PV power profiles of P&O, GWO-P&O, PSO, ACS-IC and TD3-IC (`results/year/ppv_*.npy`) |
+| `yearsim.py` | exact replay of the PV power profiles through the battery (95 % round trip), three EMS variants (baseline, load shifting, 80 % SOC limit), periodic weekly SOC, LFP ageing model of Schimpe et al. (J. Electrochem. Soc. 165 (2018) A181), PV x battery design grids, LPSP and least-cost designs |
+| `figs_year.py` | figures of the storage study in `figures/jes/` |
 | `figs.py`, `figs_supp.py`, `figs_ext.py`, `drawings.py` | figures in `figures/` |
 | `*.npz`, `ql_table.npy` | trained policies: `td3_actor.npz` (TD3-IC, = `td3_seed1.npz`), `td3_seed2-5.npz`, `td3_direct.npz`, `ddpg_direct.npz`, `td3_3s1p.npz`, `td3_4s1p.npz`, `td3_k2/k6/k8.npz` (TD3-IC with K = 2, 6, 8 refinement samples), tabular Q-learning table |
 | `results/` | all result files used in the manuscript tables |
@@ -82,6 +89,16 @@ python ees.py seasontab winter 0                # ... 6, irradiance/temperature 
 python ees.py season TD3-IC winter              # seven-day seasonal operation, 4.8 kWh battery
 python ees.py season TD3-IC winter 9600         # battery-capacity sizing
 python ees_tables.py && python figs_ees.py
+
+# v1.2.0 storage study (YEAR_RES = output folder, WORK = table cache)
+python ees.py seasontab winter 0                # ... anchor weeks (winter, spring, summer, autumn), days 0-6
+python year.py tab 2 0                          # ... months 2,3,5,6,8,9,11,12, days 0-6
+python year.py ppv TD3-IC 1                     # ... trackers P&O, GWO-P&O, PSO, ACS-IC, TD3-IC; months 1-12
+python yearsim.py validate                      # replay vs coupled seasonal simulation (results/year/validate.json)
+python yearsim.py gridpart TD3-IC               # ... every tracker, then: python yearsim.py merge
+python yearsim.py traces && python yearsim.py cost
+python yearsim.py fine TD3-IC                   # ... every tracker, then: python yearsim.py finecost
+python figs_year.py
 # or: python runner.py init ees && python runner.py work 3600 0
 ```
 
@@ -89,7 +106,7 @@ All random seeds are fixed (test patterns: seeds 2024-2028; validation: seed 5; 
 
 ## Citation
 
-Zenodo archive: v1.1.0 (extended study) https://doi.org/10.5281/zenodo.24743336; v1.0.0 https://doi.org/10.5281/zenodo.24623467; all versions https://doi.org/10.5281/zenodo.24623466.
+Zenodo archive: v1.2.0 (storage study) is archived as a new version of the record below; v1.1.0 (extended study) https://doi.org/10.5281/zenodo.24743336; v1.0.0 https://doi.org/10.5281/zenodo.24623467; all versions https://doi.org/10.5281/zenodo.24623466.
 
 ## License
 

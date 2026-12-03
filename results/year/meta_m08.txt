@@ -1,0 +1,1 @@
+m08 interp rise 5.833 set 19.000 gpk 950.0 tb 18.00 ta 9.00 sh 0.900 p 0.367,0.300,0.200,0.133 types partly,clear,broken,partly,clear,broken,partly

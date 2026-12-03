@@ -102,12 +102,26 @@ def jobs_ees():
     return J
 
 
+def jobs_year():
+    """Representative year: one week per month, PV power profiles of five trackers (year.py)."""
+    J = []
+    for m in (2, 3, 5, 6, 8, 9, 11, 12):
+        for d in range(7):
+            J.append(('50_year_tab_m%02d_%d' % (m, d), 60, '', 'python3 year.py tab %d %d' % (m, d)))
+    key = {1: 'winter', 4: 'spring', 7: 'summer', 10: 'autumn'}
+    for m in range(1, 13):
+        need = ';'.join(os.path.join(WORK, 'season', 'pg_%s_%d.npy' % (key.get(m, 'm%02d' % m), d)) for d in range(7))
+        for meth in ('TD3-IC', 'P&O', 'PSO', 'ACS-IC', 'GWO-P&O'):
+            J.append(('51_year_ppv_m%02d_%s' % (m, meth.replace('&', 'n')), 45, need, 'python3 year.py ppv "%s" %d' % (meth, m)))
+    return J
+
+
 def init(which='ext'):
     for d in DIRS.values():
         os.makedirs(d, exist_ok=True)
     existing = {os.path.basename(f) for k in ('todo', 'run', 'done') for f in glob.glob(os.path.join(DIRS[k], '*'))}
     n = 0
-    for name, est, need, cmd in (jobs_ees() if which == 'ees' else jobs()):
+    for name, est, need, cmd in {'ees': jobs_ees, 'year': jobs_year}.get(which, jobs)():
         if name in existing:
             continue
         open(os.path.join(DIRS['todo'], name), 'w').write('est=%d\nneeds=%s\ncmd=%s\n' % (est, need, cmd)); n += 1

@@ -1,0 +1,1 @@
+winter anchor rise 7.500 set 17.500 gpk 650.0 tb -3.00 ta 7.00 sh 1.400 p 0.500,0.250,0.200,0.050 types clear,clear,clear,partly,clear,overcast,partly

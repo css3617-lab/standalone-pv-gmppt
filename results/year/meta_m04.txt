@@ -1,0 +1,1 @@
+spring anchor rise 6.000 set 19.000 gpk 950.0 tb 10.00 ta 10.00 sh 1.000 p 0.400,0.300,0.150,0.150 types partly,broken,partly,partly,partly,overcast,clear
