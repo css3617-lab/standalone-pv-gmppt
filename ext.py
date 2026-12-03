@@ -25,7 +25,7 @@ import pvmodel as pm
 from pvmodel import array_iv_table, table_stats, random_pattern, V_GRID, N_SUB, SCENARIOS
 import plant
 from plant import BoostPlant, QuasiStaticPV, ocv
-from mppt import (PandO, IncCond, PSO, CuckooSearch, ACS_IC, TD3_IC, ScanIC, GWO_PO, TD3Direct, K_DIRECT,
+from mppt import (PandO, IncCond, PSO, CuckooSearch, ACS_IC, TD3_IC, ScanIC, SweepPO, GWO_PO, TD3Direct, K_DIRECT,
                   SA_IC, LoadLine2S, QLearningMPPT)
 from td3 import Actor
 
@@ -54,6 +54,7 @@ def make(name, seed, td3_path='td3_actor.npz'):
     if name == 'LL-2S': return LoadLine2S(seed=seed)
     if name == 'QL-MPPT': return QLearningMPPT(Q=np.load(os.path.join(HERE, 'ql_table.npy')), seed=seed)
     if name == 'Scan-IC': return ScanIC(seed=seed)
+    if name in ('P&O-sweep', 'P&O-sweep-300'): return SweepPO(seed=seed)
     if name == 'ACS-IC': return ACS_IC(n=N_SUB, seed=seed)
     if name == 'ACS-IC-H':
         c = ACS_IC(n=N_SUB, seed=seed); c.local = 'ich'; c.robust = True; return c

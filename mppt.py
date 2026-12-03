@@ -491,6 +491,19 @@ class ScanIC(GlobalLocal):
             p = yield float(x)
 
 
+class SweepPO(GlobalLocal):
+    """Conventional practice of commercial inverters: a periodic full voltage sweep (n_sweep equally spaced
+    points over [X_MIN, X_MAX]) followed by fixed-step P&O at the best sweep point; no learning."""
+    name = 'P&O-sweep'
+    local = 'po'
+    dV_po = 0.6                               # same step as the plain P&O baseline
+    n_sweep = 25
+
+    def search(self, rng):
+        for x in np.linspace(X_MIN, X_MAX, self.n_sweep):
+            p = yield float(x)
+
+
 # ------------------------------------------------------------------ additional literature baselines
 class SA_IC(GlobalLocal):
     """Simulated-annealing global search (after Lyden & Haque 2016) followed by the IncCond local stage."""

@@ -12,7 +12,7 @@ and its extended version
 
 and the storage study
 
-> S. Cho, Y. Lee, *Value of global maximum power point tracking for battery sizing, ageing and energy management in partially shaded standalone PV–battery systems* (v1.2.0: representative year, PV–battery design grid, LFP ageing, energy management, cost).
+> S. Cho, Y. Lee, *Global maximum power point tracking for battery sizing, ageing and energy management in partially shaded standalone PV systems* (v1.2.0: representative year, PV–battery design grid, LFP ageing, energy management, cost; v1.3.0: periodic-sweep and scan baselines, module-level MPPT bound, designs at equal LPSP, cost with backup energy, shading-severity and weather scenarios).
 
 All models are written in Python with NumPy only. The power-stage model is an averaged boost converter with cascaded voltage/current control feeding a 96 V LFP battery; it was checked against a 20 kHz switching model (`supplement.py switch`).
 
@@ -35,6 +35,10 @@ All models are written in Python with NumPy only. The power-stage model is an av
 | `year.py` | v1.2.0 storage study: representative year (one week per month, 10-s weather/shading states) and harvested PV power profiles of P&O, GWO-P&O, PSO, ACS-IC and TD3-IC (`results/year/ppv_*.npy`) |
 | `yearsim.py` | exact replay of the PV power profiles through the battery (95 % round trip), three EMS variants (baseline, load shifting, 80 % SOC limit), periodic weekly SOC, LFP ageing model of Schimpe et al. (J. Electrochem. Soc. 165 (2018) A181), PV x battery design grids, LPSP and least-cost designs |
 | `figs_year.py` | figures of the storage study in `figures/jes/` |
+| `sens.py` | v1.3.0 scenarios: reference year with P&O-sweep (5 min and 60 s), Scan-IC and the module-level MPPT bound; obstacle shadows x0.5 / x1.5 and a second weather realization (`results/year_sh05`, `year_sh15`, `year_w2`) |
+| `fasttab.py` | vectorized I(V) tables of a whole day (identical to `pvmodel.array_iv_table`) |
+| `rev_data.py`, `revision.py` | fine design grids per scenario, harvest and LPSP summary (`results/rev_summary.json`), designs at equal LPSP, least capital and total cost (`revision_iso.json`) |
+| `figs_rev.py`, `rev_tables.py` | figures in `figures/jes_rev/` and supplementary tables (`results/rev_si_tables.md`) |
 | `figs.py`, `figs_supp.py`, `figs_ext.py`, `drawings.py` | figures in `figures/` |
 | `*.npz`, `ql_table.npy` | trained policies: `td3_actor.npz` (TD3-IC, = `td3_seed1.npz`), `td3_seed2-5.npz`, `td3_direct.npz`, `ddpg_direct.npz`, `td3_3s1p.npz`, `td3_4s1p.npz`, `td3_k2/k6/k8.npz` (TD3-IC with K = 2, 6, 8 refinement samples), tabular Q-learning table |
 | `results/` | all result files used in the manuscript tables |
@@ -99,6 +103,14 @@ python yearsim.py gridpart TD3-IC               # ... every tracker, then: pytho
 python yearsim.py traces && python yearsim.py cost
 python yearsim.py fine TD3-IC                   # ... every tracker, then: python yearsim.py finecost
 python figs_year.py
+
+# v1.3.0 revision (baselines, MLPE bound, equal-LPSP designs, scenarios)
+python sens.py day base 1 0                     # ... scenarios base, sh05, sh15, w2; months 1-12; days 0-6
+python sens.py assemble base                    # ... every scenario
+python rev_data.py prep results/year
+python rev_data.py fine results/year_sh15 TD3-IC   # ... every tracker (incl. GMPP, MLPE) and scenario
+python revision.py iso results/year             # ... every scenario folder
+python rev_data.py summary && python figs_rev.py && python rev_tables.py
 # or: python runner.py init ees && python runner.py work 3600 0
 ```
 
@@ -106,7 +118,7 @@ All random seeds are fixed (test patterns: seeds 2024-2028; validation: seed 5; 
 
 ## Citation
 
-Zenodo archive: v1.2.0 (storage study) https://doi.org/10.5281/zenodo.24765459; v1.1.0 (extended study) https://doi.org/10.5281/zenodo.24743336; v1.0.0 https://doi.org/10.5281/zenodo.24623467; all versions https://doi.org/10.5281/zenodo.24623466.
+Zenodo archive: v1.3.0 (storage study, revision) see the all-versions DOI; v1.2.0 (storage study) https://doi.org/10.5281/zenodo.24765459; v1.1.0 (extended study) https://doi.org/10.5281/zenodo.24743336; v1.0.0 https://doi.org/10.5281/zenodo.24623467; all versions https://doi.org/10.5281/zenodo.24623466.
 
 ## License
 

@@ -4,3 +4,4 @@ __pycache__/
 *_pool.npz
 *_val.npz
 results/e4_tables.npz
+results/*/days/

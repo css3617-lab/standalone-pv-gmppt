@@ -1,6 +1,6 @@
 {
   "title": "Code, trained policies and results for: Global maximum power point tracking and storage evaluation of partially shaded standalone PV-battery systems",
-  "description": "Python/NumPy simulation code, trained TD3/DDPG policies, a tabular Q-learning table and all result files of the study on two-stage GMPPT (ACS-IC, TD3-IC and their probe-and-hold variants) for partially shaded standalone PV-battery systems. See README.md for the reproduction commands. Version 1.1.0 adds parameter sweeps, search-mechanism visualization (trajectories and TD3 policy map), seasonal operation over four representative weeks with a 4.8 kWh LFP battery and a battery-capacity sizing study (ees.py, ees_tables.py, figs_ees.py). Version 1.2.0 adds the storage study: a representative year with recurring obstacle shadows, harvested PV power profiles of five trackers, an exact battery replay with a PV x battery design grid, three energy management strategies, a semi-empirical LFP ageing model and least-cost designs (year.py, yearsim.py, figs_year.py, results/year).",
+  "description": "Python/NumPy simulation code, trained TD3/DDPG policies, a tabular Q-learning table and all result files of the study on two-stage GMPPT (ACS-IC, TD3-IC and their probe-and-hold variants) for partially shaded standalone PV-battery systems. See README.md for the reproduction commands. Version 1.1.0 adds parameter sweeps, search-mechanism visualization (trajectories and TD3 policy map), seasonal operation over four representative weeks with a 4.8 kWh LFP battery and a battery-capacity sizing study (ees.py, ees_tables.py, figs_ees.py). Version 1.2.0 adds the storage study: a representative year with recurring obstacle shadows, harvested PV power profiles of five trackers, an exact battery replay with a PV x battery design grid, three energy management strategies, a semi-empirical LFP ageing model and least-cost designs (year.py, yearsim.py, figs_year.py, results/year). Version 1.3.0 adds, for the revised storage study, P&O with a periodic full sweep (5 min and 60 s), the physics-informed scan without learning, an ideal module-level MPPT bound, designs compared at equal LPSP, a cost model with backup energy, and scenarios with shorter and longer obstacle shadows and a second weather realization (sens.py, fasttab.py, rev_data.py, revision.py, figs_rev.py, rev_tables.py, results/year_*).",
   "upload_type": "software",
   "license": "MIT",
   "creators": [
@@ -23,5 +23,5 @@
     "battery energy storage"
   ],
   "access_right": "open",
-  "version": "1.2.0"
+  "version": "1.3.0"
 }
