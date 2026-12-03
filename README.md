@@ -118,7 +118,7 @@ All random seeds are fixed (test patterns: seeds 2024-2028; validation: seed 5; 
 
 ## Citation
 
-Zenodo archive: v1.3.0 (storage study, revision) see the all-versions DOI; v1.2.0 (storage study) https://doi.org/10.5281/zenodo.24765459; v1.1.0 (extended study) https://doi.org/10.5281/zenodo.24743336; v1.0.0 https://doi.org/10.5281/zenodo.24623467; all versions https://doi.org/10.5281/zenodo.24623466.
+Zenodo archive: v1.3.0 (storage study, revision) https://doi.org/10.5281/zenodo.24775271; v1.2.0 (storage study) https://doi.org/10.5281/zenodo.24765459; v1.1.0 (extended study) https://doi.org/10.5281/zenodo.24743336; v1.0.0 https://doi.org/10.5281/zenodo.24623467; all versions https://doi.org/10.5281/zenodo.24623466.
 
 ## License
 
